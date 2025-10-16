@@ -1,0 +1,20 @@
+
+RewriteEngine on
+
+# Rule for accessing a specific driver by number (e.g., /driver/3)
+RewriteRule ^driver/([0-9]+)$ drivers.php?number=$1 [QSA,L]
+
+# Rule for general driver operations (e.g., /driver for GET and POST requests)
+RewriteRule ^driver$ drivers.php [QSA,L]
+
+
+# Route for specific car by ID
+RewriteRule ^cars/([0-9]+)$ cars.php/$1 [QSA,L]
+
+# Route for all cars
+RewriteRule ^cars?$ cars.php
+
+# Define rules for accessing /car/:id/driver
+RewriteRule ^cars/([0-9]+)/driver/?$ car_driver.php?id=$1 [QSA,L]
+
+RewriteRule ^cars/([0-9]+)/lap$ car_lap.php?id=$1 [QSA,L]

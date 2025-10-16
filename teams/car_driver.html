@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e1f5fe;
+        }
+
+        h1 {
+            background-color: slateblue;
+            color: white;
+            padding: 15px 0;
+        }
+
+        footer {
+            background-color: slateblue;
+            color: white;
+            padding: 10px 0;
+            position: absolute;
+            width: 100%;
+            bottom: 0;
+        }
+
+        button {
+            background-color: skyblue;
+            color: black;
+            padding: 10px 10;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Car and Driver Management</h1>
+
+    <!-- Section for Car Driver Management -->
+    <h2>Driver Management for Car</h2>
+
+    <!-- Form to get the driver for a car -->
+    <form id="getDriverForm">
+        <label for="carID">Car ID:</label>
+        <input type="number" id="carID" name="carID" required>
+        <button type="submit">Get Driver for Car</button>
+    </form>
+
+    <!-- Table to display driver data -->
+    <table id="driverTable" style="display:none;">
+        <thead>
+            <tr>
+                <th>Driver Number</th>
+                <th>Driver Name</th>
+                <th>Short Name</th>
+            </tr>
+        </thead>
+        <tbody id="driverTableBody">
+            <!-- Driver data will be inserted here -->
+        </tbody>
+    </table>
+
+    <!-- Form to assign a driver to a car -->
+    <form id="assignDriverForm">
+        <label for="assignCarID">Car ID:</label>
+        <input type="number" id="assignCarID" name="carID" required>
+        <label for="driverNumber">Driver Number:</label>
+        <input type="number" id="driverNumber" name="driverNumber" required>
+        <button type="submit">Assign Driver to Car</button>
+    </form>
+
+    <!-- Button to remove a driver from a car -->
+    <form id="removeDriverForm">
+        <label for="removeCarID">Car ID:</label>
+        <input type="number" id="removeCarID" name="carID" required>
+        <button type="submit">Remove Driver from Car</button>
+    </form>
+
+    <!-- Section for Car Lap Management -->
+    <h2>Get Lap Result for Car</h2>
+    <form id="getLapForm">
+        <label for="lapCarID">Car ID:</label>
+        <input type="number" id="lapCarID" name="carID" required>
+        <label for="trackType">Track Type (race/street):</label>
+        <input type="text" id="trackType" name="trackType" value="race" required>
+        <label for="baseLapTime">Base Lap Time (in seconds):</label>
+        <input type="number" id="baseLapTime" name="baseLapTime" value="100.0" step="0.1" required>
+        <button type="submit">Get Lap Result</button>
+    </form>
+
+    <!-- Table to display lap result -->
+    <table id="lapResultTable" style="display:none;">
+        <thead>
+            <tr>
+                <th>Lap Time</th>
+                <th>Randomness</th>
+                <th>Crashed</th>
+            </tr>
+        </thead>
+        <tbody id="lapResultTableBody">
+            <!-- Lap data will be inserted here -->
+        </tbody>
+    </table>
+
+    <footer>
+        <button onclick="goBack()" style="margin: 10px;">Back</button>
+        <p>&copy; 2024 Formula 1 Timing System</p>
+    </footer>
+
+    <script>
+        // Fetch the driver associated with a car
+        document.getElementById('getDriverForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent the form from submitting traditionally
+            const carID = document.getElementById('carID').value;
+
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars/${carID}/driver`)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('driverTableBody');
+                    const table = document.getElementById('driverTable');
+                    tableBody.innerHTML = ''; // Clear the table for new data
+
+                    if (data.error) {
+                        alert('Driver not found');
+                    } else {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${data.driver_number}</td>
+                            <td>${data.driver_name}</td>
+                            <td>${data.short_name}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    }
+
+                    table.style.display = 'table';
+                })
+                .catch(error => console.error('Error fetching driver:', error));
+        });
+
+        // Assign a driver to a car
+        document.getElementById('assignDriverForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const carID = document.getElementById('assignCarID').value;
+            const driverNumber = document.getElementById('driverNumber').value;
+            const driverData = { driverNumber: driverNumber };
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars/${carID}/driver/`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(driverData)
+            }).then(response => response.json())
+                .then(data => {
+                    alert(data.message || 'Driver assigned successfully');
+                }).catch(error => { console.error('Error assigning driver:', error) });
+        });
+
+        // Remove the driver from a car
+        document.getElementById('removeDriverForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const carID = document.getElementById('removeCarID').value;
+
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars/${carID}/driver`, {
+                method: 'DELETE',
+            })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message || 'Driver removed successfully');
+                })
+                .catch(error => console.error('Error removing driver:', error));
+        });
+
+        // Fetch the lap result for a car
+        document.getElementById('getLapForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const carID = document.getElementById('lapCarID').value;
+            const trackType = document.getElementById('trackType').value;
+            const baseLapTime = document.getElementById('baseLapTime').value;
+
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/car_lap.php?id=${carID}&trackType=${trackType}&baseLapTime=${baseLapTime}`)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('lapResultTableBody');
+                    const table = document.getElementById('lapResultTable');
+                    tableBody.innerHTML = ''; // Clear the table for new data
+
+                    if (data.crashed) {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `<td colspan="3">The car crashed!</td>`;
+                        tableBody.appendChild(row);
+                    } else {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${data.time}</td>
+                            <td>${data.randomness}</td>
+                            <td>${data.crashed ? 'Yes' : 'No'}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    }
+
+                    table.style.display = 'table';
+                })
+                .catch(error => console.error('Error fetching lap result:', error));
+        });
+
+        function goBack() {
+    window.history.back();
+}
+    </script>
+
+</body>
+
+</html>

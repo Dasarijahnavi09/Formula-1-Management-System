@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Drivers</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        tr:hover {
+            background-color: #e1f5fe;
+        }
+
+        h1 {
+            background-color: slateblue;
+            color: white;
+            padding: 15px 0;
+        }
+
+        .home-content-footer {
+            background-color: slateblue;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            width: 100%;
+            position: relative;
+            z-index: 1000;
+            margin-top: 125px;
+        }
+
+        button {
+            background-color: skyblue;
+            color: black;
+            padding: 10px 10;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Driver Management</h1>
+
+    <!-- Button to list all drivers -->
+    <h2>List All Drivers</h2>
+    <button onclick="fetchDrivers()">List All Drivers</button>
+
+    <!-- Table to display driver data -->
+    <table id="driverTable" style="display:none;">
+        <thead>
+            <tr>
+                <th>Driver Number</th>
+                <th>Short Name</th>
+                <th>Driver name</th>
+                <th>Skill (Race)</th>
+                <th>Skill (Street)</th>
+            </tr>
+        </thead>
+        <tbody id="driverTableBody">
+            <!-- Driver data will be inserted here -->
+        </tbody>
+    </table>
+
+    <!-- Form to get a specific driver by number -->
+    <h2>Get Driver by Number</h2>
+    <form id="getDriverForm">
+        <label for="number">Driver Number:</label>
+        <input type="number" id="driver-number" name="number" required>
+        <button type="submit">Get Driver by Number</button>
+    </form>
+
+    <!-- Table to display specific driver data -->
+    <table id="number-driverTable" style="display:none;">
+        <thead>
+            <tr>
+                <th>Driver Number</th>
+                <th>Short Name</th>
+                <th>Driver Name</th>
+                <th>Skill (Race)</th>
+                <th>Skill (Street)</th>
+            </tr>
+        </thead>
+        <tbody id="number-driverTableBody">
+            <!-- Driver data will be inserted here -->
+        </tbody>
+    </table>
+
+
+    <h2>Update or Add Driver</h2>
+    <form id="updateDriverForm">
+        <label for="driverNumberUpdate">Driver Number:</label>
+        <input type="number" id="driverNumberUpdate" name="driverNumberUpdate" required>
+
+        <label for="shortNameUpdate">Short Name:</label>
+        <input type="text" id="shortNameUpdate" name="shortNameUpdate" required>
+
+        <label for="driverNameUpdate">Driver Name:</label>
+        <input type="text" id="driverNameUpdate" name="driverNameUpdate" required>
+
+        <label for="skillRaceUpdate">Skill Race:</label>
+        <input type="number" id="skillRaceUpdate" name="skillRaceUpdate" required>
+
+        <label for="skillStreetUpdate">Skill Street:</label>
+        <input type="number" id="skillStreetUpdate" name="skillStreetUpdate" required>
+
+        <button type="submit">Submit</button>
+    </form>
+
+    <h2>Delete Driver</h2>
+    <form id="deleteDriverForm">
+        <label for="driverNumberDelete">Driver Number:</label>
+        <input type="number" id="driverNumberDelete" name="driverNumberDelete" required>
+        <button type="submit">Delete Driver</button>
+    </form>
+
+    <div class="home-content-footer">
+        <button onclick="goBack()" style="margin: 10px;">Back</button>
+        <p>&copy; 2024 Formula 1 Timing System</p>
+    </div>
+
+    <script>
+        function fetchDrivers() {
+            console.log("Fetching all drivers...");
+            fetch('https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/driver')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Data fetched successfully:", data);
+                    const tableBody = document.getElementById('driverTableBody');
+                    const table = document.getElementById('driverTable');
+
+                    // Clear the table body
+                    tableBody.innerHTML = '';
+
+                    if (data.length === 0) {
+                        console.log("No drivers found.");
+                        alert("No drivers found.");
+                    }
+
+                    // Iterate through each driver and create a row in the table
+                    data.forEach(driver => {
+                        const row = document.createElement('tr');
+
+                        // Create cells for each driver detail
+                        row.innerHTML = `
+                            <td>${driver.driver_number}</td>
+                            <td>${driver.short_name}</td>
+                            <td>${driver.driver_name}</td>
+                            <td>${driver.skill_race}</td>
+                            <td>${driver.skill_street}</td>
+                        `;
+
+                        tableBody.appendChild(row);
+                    });
+
+                    // Make the table visible
+                    table.style.display = 'table';
+                })
+                .catch(error => {
+                    console.error('Error fetching drivers:', error);
+                    alert('Error fetching drivers. Please try again later.');
+                });
+        }
+
+        // Handle form submission to get a driver by number
+        document.getElementById('getDriverForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent the form from submitting traditionally
+            const driverNumber = document.getElementById('driver-number').value;
+            console.log(`Fetching driver with number: ${driverNumber}`);
+
+            // Fetch the driver data by number
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/driver/${driverNumber}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! Status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("Data fetched successfully for driver:", data);
+                    const tableBody = document.getElementById('number-driverTableBody');
+                    const table = document.getElementById('number-driverTable');
+
+                    // Clear the table body for new data
+                    tableBody.innerHTML = '';
+
+                    if (data.error) {
+                        alert('Driver not found');
+                    } else {
+                        // Create a new row for the driver data
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${data.driver_number}</td>
+                            <td>${data.short_name}</td>
+                            <td>${data.driver_name}</td>
+                            <td>${data.skill_race}</td>
+                            <td>${data.skill_street}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    }
+
+                    // Display the table with the driver data
+                    table.style.display = 'table';
+                })
+                .catch(error => {
+                    console.error('Error fetching driver:', error);
+                    alert('Error fetching driver. Please try again later.');
+                });
+        });
+
+        
+
+        document.getElementById('updateDriverForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent default form submission
+
+            // Get the form data
+            const driverNumber = document.getElementById('driverNumberUpdate').value;
+            const shortName = document.getElementById('shortNameUpdate').value;
+            const driverName = document.getElementById('driverNameUpdate').value;
+            const skillRace = document.getElementById('skillRaceUpdate').value;
+            const skillStreet = document.getElementById('skillStreetUpdate').value;
+
+            // Prepare the data to send in the PUT request
+            const driverData = {
+                shortName: shortName,
+                driverName: driverName,
+                skillRace: parseInt(skillRace),
+                skillStreet: parseInt(skillStreet)
+            };
+
+            // Send the PUT request
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/driver/${driverNumber}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(driverData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    // Display the response message
+                    alert(data.message || 'Driver updated/added successfully');
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to update/add driver. Please try again later.');
+                });
+        });
+
+
+
+        document.getElementById('deleteDriverForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent the form from submitting traditionally
+
+            const driverNumber = document.getElementById('driverNumberDelete').value.trim();
+
+            // Validate the driver number
+            if (!driverNumber) {
+                alert("Please enter a valid Driver Number.");
+                return;
+            }
+
+            // Send the DELETE request to the backend
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/driver/${driverNumber}`, {
+                method: 'DELETE'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        alert(`Error: ${data.error}`);
+                    } else {
+                        alert(data.message || "Driver deleted successfully");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error deleting driver:', error);
+                    alert("Failed to delete the driver. Please try again later.");
+                });
+        });
+
+        function goBack() {
+    window.history.back();
+}
+    </script>
+
+</body>
+
+</html>

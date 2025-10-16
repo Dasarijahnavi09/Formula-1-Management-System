@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Cars</title>
+    <style>
+       /* Apply general styles for the body */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    overflow-x: hidden; /* Prevent horizontal scrolling */
+    min-height: 100vh; /* Ensure the body covers the full viewport height */
+    display: flex;
+    flex-direction: column;
+}
+
+/* Container for the main content */
+.content {
+    flex: 1;
+    overflow-y: auto; /* Enable vertical scrolling */
+    padding: 20px;
+}
+
+/* Table styling */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+tr:hover {
+    background-color: #e1f5fe;
+}
+
+/* Header styling */
+h1 {
+    background-color: slateblue;
+    color: white;
+    padding: 15px 0;
+    margin: 0;
+}
+
+/* Footer styling */
+.home-content-footer {
+            background-color: slateblue;
+            color: white;
+            text-align: center;
+            padding: 10px 0;
+            width: 100%;
+            position: relative;
+            z-index: 1000;
+            margin-top: 125px;
+        }
+
+/* Button styling */
+button {
+            background-color: skyblue;
+            color: black;
+            padding: 10px 10;
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="content">
+    <h1>Car Management</h1>
+
+
+    <!-- Form to list all cars -->
+    <h2>List All Cars</h2>
+    <!-- <form action="https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars" method="GET">
+        <button type="submit">List All Cars</button>
+    </form> -->
+    <button onclick="fetchCars()">List All Cars</button>
+
+    <!-- Table to display car data -->
+    <table id="carTable" style="display:none;">
+        <thead>
+            <tr>
+                <th>Car ID</th>
+                <th>Driver Number</th>
+                <th>Suitability Race</th>
+                <th>Suitability Street</th>
+                <th>Reliability</th>
+            </tr>
+        </thead>
+        <tbody id="carTableBody">
+            <!-- Car data will be inserted here -->
+        </tbody>
+    </table>
+
+    <!-- Form to get a specific car by ID -->
+    <h2>Get Car by id</h2>
+    <form id="getCarForm">
+        <label for="id">Car ID:</label>
+        <input type="number" id="car-id" name="id" required>
+        <button type="submit">Get Car By Id</button>
+    </form>
+
+    <!-- Table to display car data -->
+    <table id="id-carTable" style="display:none;">
+        <thead>
+            <tr>
+                <th>Car ID</th>
+                <th>Driver Number</th>
+                <th>Suitability Race</th>
+                <th>Suitability Street</th>
+                <th>Reliability</th>
+            </tr>
+        </thead>
+        <tbody id="id-carTableBody">
+            <!-- Car data will be inserted here -->
+        </tbody>
+    </table>
+
+    <!-- Form to add a new car -->
+    <h2>Add Car</h2>
+    <form id="addCarForm">
+        <label for="driverNumberAdd">Driver Number:</label>
+        <input type="number" id="driverNumberAdd" name="driverNumberAdd">
+
+        <label for="suitabilityRaceAdd">Suitability Race:</label>
+        <input type="number" id="suitabilityRaceAdd" name="suitabilityRaceAdd" required>
+
+        <label for="suitabilityStreetAdd">Suitability Street:</label>
+        <input type="number" id="suitabilityStreetAdd" name="suitabilityStreetAdd" required>
+
+        <label for="reliabilityAdd">Reliability:</label>
+        <input type="number" id="reliabilityAdd" name="reliabilityAdd" required>
+
+        <button type="submit">Add Car</button>
+    </form>
+
+    <!-- Form to update an existing car -->
+    <h2>Update Car</h2>
+    <form id="updateCarForm">
+        <label for="carIDUpdate">Car ID:</label>
+        <input type="number" id="carIDUpdate" name="carIDUpdate" required>
+
+        <label for="driverNumberUpdate">Driver Number:</label>
+        <input type="number" id="driverNumberUpdate" name="driverNumberUpdate">
+
+        <label for="suitabilityRaceUpdate">Suitability Race:</label>
+        <input type="number" id="suitabilityRaceUpdate" name="suitabilityRaceUpdate" required>
+
+        <label for="suitabilityStreetUpdate">Suitability Street:</label>
+        <input type="number" id="suitabilityStreetUpdate" name="suitabilityStreetUpdate" required>
+
+        <label for="reliabilityUpdate">Reliability:</label>
+        <input type="number" id="reliabilityUpdate" name="reliabilityUpdate" required>
+
+        <button type="submit">Update Car</button>
+    </form>
+
+    <!-- Form to delete a car -->
+    <h2>Delete Car</h2>
+    <form id="deleteCarForm">
+        <label for="carIDDelete">Car ID:</label>
+        <input type="number" id="carIDDelete" name="carIDDelete" required>
+        <button type="submit">Delete Car</button>
+    </form>
+
+
+    <div class="home-content-footer">
+        <button onclick="goBack()" style="margin: 10px;">Back</button>
+        <p>&copy; 2024 Formula 1 Timing System</p>
+    </div>
+</div>
+
+    <script>
+        function fetchCars() {
+            fetch('https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('carTableBody');
+                    const table = document.getElementById('carTable');
+
+                    // Clear the table body
+                    tableBody.innerHTML = '';
+
+                    // Iterate through each car and create a row in the table
+                    data.forEach(car => {
+                        const row = document.createElement('tr');
+
+                        // Create cells for each car detail
+                        row.innerHTML = `
+                            <td>${car.id}</td>
+                            <td>${car.driver_number}</td>
+                            <td>${car.suitability_race}</td>
+                            <td>${car.suitability_street}</td>
+                            <td>${car.reliability}</td>
+                        `;
+
+                        tableBody.appendChild(row);
+                    });
+
+                    // Make the table visible
+                    table.style.display = 'table';
+                })
+                .catch(error => console.error('Error fetching cars:', error));
+        }
+
+        // Handle form submission
+        document.getElementById('getCarForm').addEventListener('submit', function (event) {
+            event.preventDefault(); // Prevent the form from submitting traditionally
+
+            const carID = document.getElementById('car-id').value; // Get the car ID from the input field
+
+            // Fetch the car data by ID without reloading the page
+            fetch(`https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars/${carID}`)
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('id-carTableBody');
+                    const table = document.getElementById('id-carTable');
+
+                    // Clear the table body for new data
+                    tableBody.innerHTML = '';
+
+                    if (data.error) {
+                        alert('Car not found');
+                    } else {
+                        // Create a new row for the car data
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                        <td>${data.id}</td>
+                        <td>${data.driver_number}</td>
+                        <td>${data.suitability_race}</td>
+                        <td>${data.suitability_street}</td>
+                        <td>${data.reliability}</td>
+                    `;
+                        tableBody.appendChild(row);
+                    }
+
+                    // Display the table with the car data
+                    table.style.display = 'table';
+                }).catch(error => console.error('Error fetching car:', error));
+        });
+        
+        const apiUrl = 'https://lab-d00a6b41-7f81-4587-a3ab-fa25e5f6d9cf.australiaeast.cloudapp.azure.com:7098/ass2/teams/cars';
+         // Function to add a new car
+         document.getElementById('addCarForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const carData = {
+                driver_number: parseInt(document.getElementById('driverNumberAdd').value) || null,
+                suitability_race: parseInt(document.getElementById('suitabilityRaceAdd').value),
+                suitability_street: parseInt(document.getElementById('suitabilityStreetAdd').value),
+                reliability: parseInt(document.getElementById('reliabilityAdd').value)
+            };
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(carData)
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message || 'Car added successfully'))
+            .catch(error => console.error('Error adding car:', error));
+        });
+
+        // Function to update an existing car
+        document.getElementById('updateCarForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const carID = parseInt(document.getElementById('carIDUpdate').value);
+            const carData = {
+                driver_number: parseInt(document.getElementById('driverNumberUpdate').value) || null,
+                suitability_race: parseInt(document.getElementById('suitabilityRaceUpdate').value),
+                suitability_street: parseInt(document.getElementById('suitabilityStreetUpdate').value),
+                reliability: parseInt(document.getElementById('reliabilityUpdate').value)
+            };
+            fetch(`${apiUrl}/${carID}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(carData)
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message || 'Car updated successfully'))
+            .catch(error => console.error('Error updating car:', error));
+        });
+
+        // Function to delete a car
+        document.getElementById('deleteCarForm').addEventListener('submit', function (event) {
+            event.preventDefault();
+            const carID = parseInt(document.getElementById('carIDDelete').value);
+            fetch(`${apiUrl}/${carID}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => alert(data.message || 'Car deleted successfully'))
+            .catch(error => console.error('Error deleting car:', error));
+        });
+
+        function goBack() {
+    window.history.back();
+}
+    </script>
+
+</body>
+
+</html>
